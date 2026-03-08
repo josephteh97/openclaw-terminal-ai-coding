@@ -1,0 +1,108 @@
+Testing openclaw
+conda activate openclaw
+
+# 1. Test TimeoutError import from cmdop (via openclaw's alias)
+python -c "from cmdop.exceptions import TimeoutError; print('✓ TimeoutError OK')"
+
+# 2. Test OpenClaw import
+python -c "from openclaw import OpenClaw; print('✓ OpenClaw OK')"
+
+# 3. Test requests
+python -c "import requests; print('✓ requests OK')"
+
+# 4. Run your script
+cd ~/Documents/openclaw
+./openclaw.sh "What is the capital of France?"
+
+
+ Restart systemd Service (Now That It Works)
+ 
+# Stop the looping/restarting service
+sudo systemctl stop openclaw
+
+# Reload systemd to pick up any config changes
+sudo systemctl daemon-reload
+
+# Start the service fresh
+sudo systemctl start openclaw
+
+# Check status
+sudo systemctl status openclaw
+sudo systemctl status ollama
+
+
+# Monitor logs in real-time
+sudo journalctl -u openclaw -f
+
+
+ Run openclaw agentic coding
+
+ To run:
+  cd /home/jiezhi/Documents/openclaw
+
+  # Activate your conda env, then:
+  python agentic_coding.py -i          # interactive mode
+  python agentic_coding.py --task "your task here"
+  python agentic_coding.py --tools     # list available tools
+
+  Model fallback chain is now:
+  1. minimax-m2.5:cloud (Ollama) — tries first
+  2. claude-3-5-sonnet-20241022 (Anthropic API) — if minimax fails
+  3. llava:latest (Ollama) — if claude fails
+  4. qwen2.5:14b-instruct-q5_K_M (Ollama) — last resort
+
+
+
+ Launch openclaw agentic coding
+  cd /home/jiezhi/Documents/openclaw                                            
+   
+  # See current order                                                           
+  python models.py list                                                       
+
+  # Add a new Ollama model (appended at end by default)
+  python models.py add ollama llama3:latest
+  python models.py add ollama minimax-m2.5:cloud   # if you add a new one
+
+  # Remove by position number or partial name
+  python models.py rm 3
+  python models.py rm llava
+
+  # Move to a different position (e.g. bump something to #1 priority)
+  python models.py mv 3 1
+/
+  # Swap two positions
+  python models.py swap 1 2
+
+  Workflow example — you install a new Ollama model and want it first:
+  python models.py add ollama phi4:latest   # adds at bottom
+  python models.py mv 5 1                   # promote to top
+  python models.py list                     # verify
+
+Launch Terminal based AI coding tool
+    
+How to use:
+
+  conda activate openclaw
+  cd /your/project
+  claw
+
+  Then just type naturally:
+  openclaw> add error handling to the database class
+  openclaw> write tests for utils.py
+  openclaw> refactor main() to be async
+
+  OpenClaw will:
+  1. Scan all project files as context
+  2. Call minimax → claude → llava → qwen2.5 (first to succeed)
+  3. Show a colored diff for each file that would change
+  4. Ask y/n/q per file — apply only what you accept
+
+  Other commands inside openclaw:
+  /files    see what's being sent as context
+  /models   check/change model priority
+  /clear    reset conversation history
+  /help     show all commands
+   
+                                   
+                       
+
